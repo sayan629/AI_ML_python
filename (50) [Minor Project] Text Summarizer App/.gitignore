@@ -1,12 +1,12 @@
 # Training Model Dataset
 samsum-train.csv
 
-# Model + checkpoints (VERY IMPORTANT)
+# Model + Checkpoints
 results/
 saved_summary_model/
 saved_tokenizer/
 
-# ML files
+# ML Files
 *.safetensors
 *.pt
 *.pth
@@ -15,5 +15,10 @@ saved_tokenizer/
 # Jupyter
 .ipynb_checkpoints/
 
-# System
+# Python Cache
 __pycache__/
+*.py[cod]
+
+# System
+.DS_Store
+Thumbs.db
