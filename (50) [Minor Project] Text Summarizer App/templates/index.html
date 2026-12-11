@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Text Summarizer</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --c1: #595959;
+    --c2: #7f7f7f;
+    --c3: #a5a5a5;
+    --c4: #cccccc;
+    --c5: #f2f2f2;
+    --ink: #1f2124;
+    --accent: #3d5afe;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: 'Inter', sans-serif;
+    color: var(--ink);
+    background-color: #eef0f3;
+    background-image: radial-gradient(#d3d7dc 1px, transparent 1px);
+    background-size: 22px 22px;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* ===== NAVBAR (floating pill) ===== */
+.navbar {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+    width: min(1100px, calc(100% - 32px));
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px 10px 24px;
+
+    background: rgba(255,255,255,0.8);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(0,0,0,0.06);
+    border-radius: 999px;
+    box-shadow: 0 8px 30px rgba(20,30,50,0.08);
+    animation: drop-in 0.7s cubic-bezier(.2,.8,.2,1) both;
+}
+
+.nav-title {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.nav-title::before {
+    content: "";
+    width: 12px;
+    height: 12px;
+    border-radius: 4px;
+    background: var(--ink);
+    transform: rotate(45deg);
+    animation: spin-in 1s 0.3s cubic-bezier(.3,1.4,.5,1) both;
+}
+
+.nav-links { display: flex; gap: 6px; }
+
+.nav-links a {
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 8px 18px;
+    border-radius: 999px;
+    color: var(--c1);
+    transition: background 0.25s ease, color 0.25s ease;
+}
+
+.nav-links a:hover {
+    background: var(--ink);
+    color: #fff;
+}
+
+/* ===== LAYOUT ===== */
+.section { padding: 120px 24px 48px; }
+
+.main-layout {
+    display: flex;
+    gap: 28px;
+    max-width: 1180px;
+    margin: auto;
+    align-items: stretch;
+}
+
+/* ===== PANELS ===== */
+.left-panel, .right-panel {
+    flex: 1;
+    padding: 36px;
+    border-radius: 24px;
+    animation: rise 0.8s cubic-bezier(.2,.8,.2,1) both;
+}
+
+.left-panel {
+    background: #fff;
+    border: 1px solid rgba(0,0,0,0.06);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.03), 0 30px 60px -20px rgba(20,30,50,0.18);
+    animation-delay: 0.15s;
+}
+
+.right-panel {
+    background: var(--ink);
+    color: #f3f4f6;
+    box-shadow: 0 30px 60px -20px rgba(20,30,50,0.4);
+    animation-delay: 0.3s;
+}
+
+/* ===== TEXT ===== */
+h1 {
+    margin: 0 0 6px;
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+}
+
+h3 {
+    margin: 0 0 4px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--c2);
+}
+
+p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--c3);
+}
+
+.right-panel h3 { color: #b9bdc4; }
+.right-panel p { color: #868c95; }
+
+/* ===== FORM ===== */
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 24px;
+}
+
+textarea {
+    width: 100%;
+    height: 260px;
+    padding: 18px;
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--ink);
+    resize: none;
+    outline: none;
+    background: #f6f7f9;
+    border: 1.5px solid transparent;
+    border-radius: 16px;
+    transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+textarea::placeholder { color: var(--c3); }
+
+textarea:focus {
+    background: #fff;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 5px rgba(61,90,254,0.12);
+}
+
+/* ===== BUTTON ===== */
+button {
+    position: relative;
+    overflow: hidden;
+    padding: 15px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+    background: var(--ink);
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+
+/* light sweep on hover */
+button::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -60%;
+    width: 40%;
+    height: 100%;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,0.28), transparent);
+    transform: skewX(-20deg);
+}
+
+button:hover:not(:disabled) {
+    background: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 14px 26px -10px rgba(61,90,254,0.6);
+}
+
+button:hover:not(:disabled)::after {
+    left: 130%;
+    transition: left 0.7s ease;
+}
+
+button:active:not(:disabled) { transform: translateY(0) scale(0.98); }
+
+button:disabled {
+    cursor: progress;
+    background: linear-gradient(90deg, #3a3d42 25%, #5a5e66 50%, #3a3d42 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.2s linear infinite;
+}
+
+/* ===== SUMMARY ===== */
+#summary-output {
+    margin-top: 28px;
+    padding: 22px;
+    min-height: 260px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+}
+
+#summary-heading {
+    margin: 0 0 12px;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 600;
+    color: #9aa0a9;
+}
+
+#summary-text {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.75;
+    color: #f3f4f6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+#summary-text:empty::before {
+    content: "Summary will show here";
+    color: #6b717a;
+}
+
+#summary-text:empty::after {
+    content: "";
+    display: inline-block;
+    width: 2px;
+    height: 1.1em;
+    margin-left: 3px;
+    vertical-align: text-bottom;
+    background: #6b717a;
+    animation: blink 1.1s steps(2) infinite;
+}
+
+/* ===== MOTION ===== */
+@keyframes rise {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: none; }
+}
+@keyframes drop-in {
+    from { opacity: 0; transform: translate(-50%, -20px); }
+    to   { opacity: 1; transform: translate(-50%, 0); }
+}
+@keyframes spin-in {
+    from { transform: rotate(-180deg) scale(0); }
+    to   { transform: rotate(45deg) scale(1); }
+}
+@keyframes shimmer {
+    to { background-position: -200% 0; }
+}
+@keyframes blink {
+    50% { opacity: 0; }
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 900px) {
+    .main-layout { flex-direction: column; }
+    .left-panel, .right-panel { padding: 26px; }
+    h1 { font-size: 28px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-delay: 0ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+    <div class="nav-title">Text Summarizer</div>
+
+    <div class="nav-links">
+        <a href="https://github.com/sayan629" target="_blank">GitHub</a>
+        <a href="https://www.linkedin.com/in/sayanpal04/" target="_blank">LinkedIn</a>
+    </div>
+</div>
+
+<div class="section">
+    <div class="main-layout">
+
+        <!-- LEFT -->
+        <div class="left-panel">
+            <h1>Text Summarizer</h1>
+            <h3>Input Content</h3>
+            <p>Paste your content here.</p>
+
+            <form id="summarization-form">
+                <textarea id="dialogue-input" placeholder="Enter your content here..." required></textarea>
+                <button type="submit">Summarize</button>
+            </form>
+        </div>
+
+        <!-- RIGHT -->
+        <div class="right-panel">
+            <h1>Summary</h1>
+            <h3>Generated Output</h3>
+            <p>Your summarized content will appear here.</p>
+
+            <div id="summary-output">
+                <h3 id="summary-heading">Content Summary</h3>
+                <p id="summary-text"></p>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+document.getElementById("summarization-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    // Get references to elements
+    const dialogueInput = document.getElementById("dialogue-input");
+    const summaryText = document.getElementById("summary-text");
+    const submitButton = e.target.querySelector("button");
+
+    const dialogue = dialogueInput.value.trim();
+    if (!dialogue) return;
+
+    // Shown processing message and disable button
+    summaryText.innerText = "Processing...";
+    submitButton.disabled = true;
+
+    try {
+        // send dialogue to backend
+        const response = await fetch("/summarize/", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ dialogue }),
+        });
+
+        const data = await response.json();
+        summaryText.innerText = data.summary || "No summary returned.";
+    } catch (err) {
+        summaryText.innerText = `Error: ${err.message}`;
+    } finally {
+        submitButton.disabled = false;
+    }
+});
+</script>
+
+</body>
+</html>
