@@ -1,6 +1,8 @@
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:4285F4,50:8E75B2,100:EA4335&height=260&section=header&text=Gemini%20APIs&fontSize=72&fontColor=ffffff&animation=fadeIn&fontAlignY=36&desc=Build%20AI%20Applications%20with%20Python%2C%20OpenAI%20API%20%26%20Google%20Gemini&descSize=20&descAlignY=58" width="100%" alt="Gemini APIs banner"/>
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:4285F4,50:8E75B2,100:EA4335&height=220&section=header&text=Gemini%20APIs&fontSize=72&fontColor=ffffff&animation=fadeIn&fontAlignY=45" width="100%" alt="Gemini APIs banner"/>
 
 <div align="center">
+
+### Build AI Applications with Python, OpenAI API & Google Gemini
 
 **Text Generation · Vision · AI Assistant · Summarization · Image Generation & Editing**
 
@@ -78,7 +80,7 @@ For current OpenAI setup and endpoint details, see the [OpenAI developer documen
 
 ---
 
-<img src="https://capsule-render.vercel.app/api?type=rect&color=0:0f766e,100:4285F4&height=80&section=header&text=Tech%20%26%20Setup&fontSize=32&fontColor=ffffff" width="100%" alt="Tech and Setup banner"/>
+<img src="https://capsule-render.vercel.app/api?type=rect&color=0:0f766e,100:4285F4&height=80&section=header&text=Tech%20and%20Setup&fontSize=32&fontColor=ffffff" width="100%" alt="Tech and Setup banner"/>
 
 ## Technologies
 
@@ -242,7 +244,7 @@ The editing model has separate requirements and licensing terms. Do not assume i
 
 ---
 
-<img src="https://capsule-render.vercel.app/api?type=rect&color=0:b91c1c,100:f59e0b&height=80&section=header&text=Security%20%26%20Troubleshooting&fontSize=32&fontColor=ffffff" width="100%" alt="Security and Troubleshooting banner"/>
+<img src="https://capsule-render.vercel.app/api?type=rect&color=0:b91c1c,100:f59e0b&height=80&section=header&text=Security%20and%20Troubleshooting&fontSize=32&fontColor=ffffff" width="100%" alt="Security and Troubleshooting banner"/>
 
 ## Security
 
