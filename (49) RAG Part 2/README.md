@@ -1,334 +1,347 @@
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:4285F4,50:8E75B2,100:EA4335&height=260&section=header&text=Gemini%20APIs&fontSize=72&fontColor=ffffff&animation=fadeIn&fontAlignY=36&desc=Build%20AI%20Applications%20with%20Python%2C%20OpenAI%20API%20%26%20Google%20Gemini&descSize=20&descAlignY=58" width="100%" alt="Gemini APIs banner"/>
-
 <div align="center">
 
-**Text Generation · Vision · AI Assistant · Summarization · Image Generation & Editing**
+<img src="https://capsule-render.vercel.app/api?type=venom&color=0:0f172a,50:134e4a,100:f55036&height=300&section=header&text=RAG%20%C3%97%20LLMs&fontSize=80&fontColor=ffffff&animation=twinkling&fontAlignY=38&desc=%F0%9F%94%91%20API%20Keys%20%C2%B7%20GPT%20%C2%B7%20Groq%20%C2%B7%20Grounded%20Answers%20%E2%9A%A1&descSize=22&descAlignY=60&stroke=f55036&strokeWidth=2" alt="RAG Part 2 Banner" width="100%"/>
 
-Build AI applications with the Google Gemini API, Python, and local FLUX models.
+<a href="https://git.io/typing-svg">
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=24&duration=3000&pause=900&color=F55036&center=true&vCenter=true&width=780&height=50&lines=RAG+Part+2+%E2%80%A2+Integration+with+LLMs;Creating+API+Keys+%F0%9F%94%91;RAG+with+GPT+%F0%9F%9F%A2;RAG+with+Groq+%E2%9A%A1" alt="Typing SVG" />
+</a>
+
+<br/>
+
+<img src="https://img.shields.io/badge/RAG-BE185D?style=for-the-badge&logo=openai&logoColor=white"/>
+<img src="https://img.shields.io/badge/OpenAI%20GPT-412991?style=for-the-badge&logo=openai&logoColor=white"/>
+<img src="https://img.shields.io/badge/Groq-F55036?style=for-the-badge"/>
+<img src="https://img.shields.io/badge/LangChain-1C3C3C?style=for-the-badge&logo=langchain&logoColor=white"/>
+<img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white"/>
+
+<br/><br/>
+
+<img src="https://img.shields.io/badge/Part-2-f55036?style=flat-square"/>
+<img src="https://img.shields.io/badge/Notes%20by-Sayan%20Pal-0A66C2?style=flat-square&logo=bookstack&logoColor=white"/>
+<img src="https://img.shields.io/badge/Made%20with-Markdown-1f1f1f?style=flat-square&logo=markdown&logoColor=white"/>
+
+<br/><br/>
+
+<a href="https://docs.langchain.com/oss/python/deepagents/rag">
+  <img src="https://img.shields.io/badge/📖%20Official%20RAG%20Documentation-LangChain-1C3C3C?style=for-the-badge" alt="RAG Documentation"/>
+</a>
 
 </div>
 
----
+<br/>
 
-<img src="https://capsule-render.vercel.app/api?type=rect&color=0:1e3a8a,100:8E75B2&height=80&section=header&text=Project%20Overview&fontSize=32&fontColor=ffffff" width="100%" alt="Project Overview banner"/>
+> [!NOTE]
+> In **Part 1** we built the retrieval side of RAG. In **Part 2** we plug in the **brain**: an **LLM** that reads the retrieved chunks and writes a grounded answer, first with **OpenAI GPT**, then with **Groq**.
 
-A hands-on JupyterLab project demonstrating how to use the **Google Gemini API** with Python. The notebook covers text generation, system instructions, mathematical problem solving, image understanding, an AI personal assistant, and email summarization.
+<img src="https://capsule-render.vercel.app/api?type=rect&color=gradient&customColorList=12,2,24&height=3" width="100%"/>
 
-It also explores optional **local image generation and image editing** using Hugging Face Diffusers and FLUX models.
+## 🧭 Roadmap
 
-## Features
+<div align="center">
 
-### Google Gemini API
+| | | | |
+|:---:|:---:|:---:|:---:|
+| **🔗 01**<br/>[RAG + LLM Integration](#-1-rag-integration-with-llms) | **🔑 02**<br/>[Creating API Keys](#-2-creating-api-keys) | **🟢 03**<br/>[RAG with GPT](#-3-rag-with-gpt) | **⚡ 04**<br/>[RAG with Groq](#-4-rag-with-groq) |
 
-- Configure and initialize the Gemini API client.
-- Generate text from prompts.
-- Guide responses with system instructions.
-- Explore mathematical reasoning and problem solving.
-- Understand images using Gemini vision capabilities.
-- Build a simple AI personal assistant.
-- Summarize email content.
+</div>
 
-### Local image generation and editing
+<img src="https://capsule-render.vercel.app/api?type=rect&color=gradient&customColorList=12,2,24&height=3" width="100%"/>
 
-- Generate images locally with `FLUX.1-schnell`.
-- Experiment with image editing using a compatible FLUX Kontext model.
-- Save generated images in the `generated_images/` directory.
+## 🔗 1. RAG (Integration with LLMs)
 
-> [!IMPORTANT]
-> FLUX is not a Gemini model. FLUX workflows run separately through Hugging Face Diffusers, not through the Gemini SDK. Local inference uses your own hardware, memory, storage, and electricity. Review each model's license and access requirements before use.
+### 💡 What does "integration" mean?
 
----
+In Part 1 the **retriever** could already find the most relevant chunks. Integration means **handing those chunks to an LLM**, so the LLM answers **from your data** instead of from memory alone.
 
-<img src="https://capsule-render.vercel.app/api?type=rect&color=0:412991,100:10a37f&height=80&section=header&text=OpenAI%20APIs&fontSize=32&fontColor=ffffff" width="100%" alt="OpenAI APIs banner"/>
+<div align="center">
 
-## OpenAI APIs: notebook workflow
+| 🔎 Retriever (Part 1) | 🧠 LLM (Part 2) |
+|:---:|:---:|
+| **Finds** the right chunks | **Reads** them and **writes** the answer |
 
-The project materials also include an `openai_api.ipynb` notebook and a set of recorded walkthroughs covering practical use of OpenAI APIs. The videos shown with the project are organized around the following workflow:
+</div>
 
-1. **Building with OpenAI APIs**: introduce the API workflow and prepare the notebook to make requests to an OpenAI model.
-2. **Working with Responses API**: send a request to the Responses API and work with the model's returned response.
-3. **Parameters for text generation**: explore how request parameters influence generated text and the model's output.
-4. **Roles in Responses API**: understand how message roles and instructions provide context and guide the model's behavior.
-5. **Send image as input**: provide an image with a prompt so a vision-capable model can analyze or interpret it.
-6. **AI personal assistant**: combine instructions and user prompts to build a conversational assistant.
-7. **AI personal assistant (summarization)**: extend the assistant workflow to summarize supplied content, including longer text such as email conversations.
-8. **Generate images (Responses API)**: explore image generation through an API-driven prompt workflow.
-9. **Generate images with Image API**: use the image-generation API workflow to create images from text prompts.
-10. **Edit images with Image API**: provide an existing image and an editing instruction to generate an updated visual result.
+### 🧭 Methodology: step by step
 
-### Typical OpenAI API request flow
-
-At a high level, the notebook demonstrates this sequence:
-
-- Load the API key securely from an environment variable.
-- Initialize the OpenAI Python client.
-- Choose the appropriate API capability for the task.
-- Prepare instructions, input text, optional image input, and generation parameters.
-- Send the request to the API.
-- Read and display the returned text, summary, or generated image.
-- Refine the prompt or parameters when another result is needed.
-
-The exact request structure and supported parameters depend on the API endpoint and model used in the notebook. Refer to the current [OpenAI API documentation](https://platform.openai.com/docs) when updating model names or code.
-
-### OpenAI API and Gemini API are separate
-
-OpenAI API examples use the OpenAI platform and its Python SDK. Gemini examples use Google's Gemini API and Google Gen AI SDK. They have separate API keys, client initialization, model identifiers, request formats, and usage limits. Do not pass an OpenAI model name to the Gemini client or a Gemini model name to the OpenAI client.
-
-For current OpenAI setup and endpoint details, see the [OpenAI developer documentation](https://platform.openai.com/docs). For Gemini setup, see the [Gemini API documentation](https://ai.google.dev/gemini-api/docs).
-
----
-
-<img src="https://capsule-render.vercel.app/api?type=rect&color=0:0f766e,100:4285F4&height=80&section=header&text=Tech%20%26%20Setup&fontSize=32&fontColor=ffffff" width="100%" alt="Tech and Setup banner"/>
-
-## Technologies
-
-| Technology | Purpose |
-|:---|:---|
-| Python | Main programming language |
-| Google Gen AI SDK (`google-genai`) | Gemini API access |
-| Gemini API | Text generation and image understanding |
-| OpenAI Python SDK | OpenAI Responses API and image API workflows |
-| OpenAI API | Text generation, image input, assistant, summarization, image generation and editing |
-| Jupyter Notebook / JupyterLab | Interactive development |
-| Python Dotenv | Environment variable management |
-| Hugging Face Hub and Diffusers | Local model access and pipelines |
-| PyTorch | Model inference |
-
-## Project structure
-
-```text
-Gemini-APIs/
-│
-├── gemini_api.ipynb
-├── .env
-├── .env.example
-├── .gitignore
-├── requirements.txt
-└── generated_images/
+```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#ccfbf1','primaryBorderColor':'#0f766e','lineColor':'#0f766e','fontSize':'15px'}}}%%
+flowchart LR
+    Q(["👤 1. User Query"]) --> R["🔎 2. Retrieve<br/>top-K chunks"]
+    R --> C["📄 3. Build Context<br/>join chunk texts"]
+    C --> P["📝 4. Augmented Prompt<br/>context + question"]
+    P --> L(("🧠 5. LLM<br/>GPT / Groq"))
+    L --> A(["✅ 6. Grounded Answer"])
+    style Q fill:#fde68a,stroke:#f59e0b
+    style L fill:#ede9fe,stroke:#8b5cf6,stroke-width:2px
+    style A fill:#bbf7d0,stroke:#22c55e
 ```
 
-Your actual notebook or folder names may differ. Keep `.env` in the project directory from which you launch JupyterLab, or adjust the environment-loading path in the notebook.
+<div align="center">
 
-## Requirements
+| Step | Action | Why it matters |
+|:---:|:---|:---|
+| **1** | Receive the **user query** | The question to answer |
+| **2** | **Retrieve** top-K similar chunks from the vector store | Finds only the relevant knowledge |
+| **3** | **Join** chunk texts into one **context** string | Gives the LLM something readable |
+| **4** | Build an **augmented prompt**: instructions + context + question | Tells the LLM to answer *using the context* |
+| **5** | Send the prompt to the **LLM** (GPT or Groq) | Generates the answer |
+| **6** | Return the **grounded answer** | Fewer hallucinations, up-to-date facts |
 
-- A Python environment compatible with the installed Google Gen AI SDK and Diffusers packages.
-- Jupyter Notebook or JupyterLab.
-- A Gemini API key from Google AI Studio.
-- Internet access for Gemini API requests and model downloads.
-- For local FLUX image generation, a compatible GPU with sufficient VRAM and system RAM is strongly recommended.
+</div>
 
-## Installation
+### 🖼️ Where the LLM fits in the pipeline
 
-Open a terminal in your project directory and install the dependencies:
+<div align="center">
+  <img src="assets/rag-pipeline.png" alt="RAG pipeline: retrieved chunks become the LLM's context" width="100%"/>
+  <br/>
+  <sub><i>Retrieved results become the context handed to the Large Language Model</i></sub>
+</div>
 
-```bash
-pip install -r requirements.txt
-```
+### ✨ What the LLM actually sees
 
-If you do not have a requirements file yet, install the Gemini API essentials:
+<div align="center">
+  <img src="assets/what-the-llm-sees-with-rag.png" alt="What the LLM sees with RAG" width="85%"/>
+  <br/>
+  <sub><i>RAG doesn't retrain the model; it just adds retrieved context to the question · Image: cognee</i></sub>
+</div>
 
-```bash
-pip install -U google-genai python-dotenv requests Pillow
-```
-
-For optional local FLUX workflows, install the additional packages:
-
-```bash
-pip install -U diffusers transformers accelerate safetensors sentencepiece huggingface_hub
-```
-
-Avoid unnecessary downgrades of PyTorch, Pillow, or Protobuf. Check your current environment and install compatible versions only when required. Restart the Jupyter kernel after package changes.
-
-## Get a Gemini API key
-
-1. Open [Google AI Studio](https://aistudio.google.com/app/apikey).
-2. Sign in with your Google account.
-3. Create an API key.
-4. Store it in your local `.env` file.
-
-Never publish your API key or commit it to GitHub.
-
-## Environment variables
-
-Create a file named `.env` in your project directory:
-
-```env
-GEMINI_API_KEY=your_actual_gemini_api_key
-```
-
-The notebook can load the key with `python-dotenv`:
+### 📝 The augmented prompt (template)
 
 ```python
-import os
+prompt = f"""Answer the question using ONLY the context below.
+If the answer is not in the context, say "I don't know".
+
+Context:
+{context}
+
+Question: {query}
+
+Answer:"""
+```
+
+> [!TIP]
+> The line *"use only the context"* is what keeps the model **grounded** and reduces **hallucination**.
+
+<img src="https://capsule-render.vercel.app/api?type=rect&color=gradient&customColorList=12,2,24&height=3" width="100%"/>
+
+## 🔑 2. Creating API Keys
+
+> An **API key** is a secret password that lets your code call a hosted LLM. You need one for each provider.
+
+### 🟢 OpenAI (for GPT)
+
+1. Go to **[platform.openai.com](https://platform.openai.com)** and **sign in / sign up**.
+2. Open the **API keys** page from the dashboard.
+3. Click **Create new secret key**, give it a name, and **copy it immediately**. It is shown only once.
+4. Make sure your account has **billing / credits** set up, since the OpenAI API is a paid service.
+
+### ⚡ Groq
+
+1. Go to **[console.groq.com](https://console.groq.com)** and **sign in / sign up**.
+2. Open the **API Keys** tab.
+3. Click **Create API Key**, name it, and **copy it**.
+4. Groq offers a free tier to get started (limits may change, so check their docs).
+
+### 📦 Install the packages
+
+```bash
+pip install python-dotenv langchain-openai langchain-groq
+```
+
+### 🔐 Store keys safely with a `.env` file
+
+Create a file named exactly **`.env`** in your project folder:
+
+```env
+OPENAI_API_KEY=your_openai_key_here
+GROQ_API_KEY=your_groq_key_here
+```
+
+Load it in Python:
+
+```python
 from dotenv import load_dotenv
-from google import genai
+load_dotenv()   # reads the keys so LangChain can find them automatically
+```
+
+> [!IMPORTANT]
+> 🚨 **Never hard-code or upload your keys.** Add `.env` to your `.gitignore` before your first commit. If a key ever leaks, **delete it and create a new one**.
+
+<div align="center">
+
+| ✅ Do | ❌ Don't |
+|:---|:---|
+| Keep keys in `.env` | Paste keys directly in code |
+| Add `.env` to `.gitignore` | Push keys to GitHub |
+| Revoke leaked keys right away | Share keys in screenshots or chats |
+
+</div>
+
+<img src="https://capsule-render.vercel.app/api?type=rect&color=gradient&customColorList=12,2,24&height=3" width="100%"/>
+
+## 🟢 3. RAG with GPT
+
+> Use **OpenAI's GPT** model as the generator through LangChain's `ChatOpenAI`.
+
+### 🧩 Setup
+
+```python
+from dotenv import load_dotenv
+from langchain_openai import ChatOpenAI
 
 load_dotenv()
 
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-
-if not GEMINI_API_KEY:
-    raise ValueError("GEMINI_API_KEY not found in .env")
-
-client = genai.Client(api_key=GEMINI_API_KEY)
+llm_gpt = ChatOpenAI(
+    model="gpt-4o-mini",   # check OpenAI's docs for the latest model names
+    temperature=0,         # 0 = focused, less random answers
+)
 ```
 
-An optional `.env.example` can be committed to GitHub. It must contain placeholders only:
-
-```env
-GEMINI_API_KEY=your_gemini_api_key_here
-```
-
-If you use gated Hugging Face models, configure a Hugging Face token separately and only when needed:
-
-```env
-HF_TOKEN=your_huggingface_token
-```
-
-Never put real credentials in `.env.example`.
-
-## Run the notebook
-
-1. Open a terminal in the project directory.
-2. Activate the Python environment used by JupyterLab.
-3. Start JupyterLab:
-
-   ```bash
-   jupyter lab
-   ```
-
-4. Open the Gemini API notebook.
-5. Confirm `.env` is in the expected project directory.
-6. Run the cells in order.
-7. Start with Gemini text and vision exercises before attempting optional local model downloads.
-
-## Model configuration
-
-Keep Gemini text/vision models and local image models separate in your notebook:
+### 🔁 The RAG function (reusable for any LLM)
 
 ```python
-TEXT_MODEL = "your_available_gemini_model_id"
+def rag_answer(query, retriever, llm, top_k=5):
+    # 1) Retrieve the most similar chunks (from Part 1)
+    results = retriever.retrive(query, top_k=top_k)
 
-FLUX_MODEL_ID = "black-forest-labs/FLUX.1-schnell"
-FLUX_EDIT_MODEL_ID = "black-forest-labs/FLUX.1-Kontext-dev"
+    if not results:
+        return "No relevant context found."
+
+    # 2) Build the context
+    context = "\n\n".join(r["document"] for r in results)
+
+    # 3) Augment the prompt
+    prompt = f"""Answer the question using ONLY the context below.
+If the answer is not in the context, say "I don't know".
+
+Context:
+{context}
+
+Question: {query}
+
+Answer:"""
+
+    # 4) Generate
+    return llm.invoke(prompt).content
 ```
 
-Replace the Gemini placeholder with a model ID currently available to your API project. Model identifiers and availability can change; verify them in the [official Gemini API documentation](https://ai.google.dev/gemini-api/docs) before making requests.
+### ▶️ Run it
 
-The FLUX identifiers are Hugging Face model IDs, not Gemini model names. Check their model cards and access conditions before downloading.
-
-## API quota and image generation
-
-Gemini API quotas depend on the model, project, account tier, and current usage. A `429 RESOURCE_EXHAUSTED` response means a quota or rate limit was exceeded. If an error reports a quota limit of zero for a model, switching to another unverified model name is not a reliable fix.
-
-Check the [Gemini API rate limits](https://ai.google.dev/gemini-api/docs/rate-limits) and your project's usage. This project uses Gemini for text generation and image understanding; its optional image-generation examples use local Diffusers pipelines instead of Gemini image-generation API calls.
-
-## Optional: Hugging Face and local FLUX
-
-The local image-generation workflow uses `FLUX.1-schnell` with Hugging Face Diffusers.
-
-- [FLUX.1-schnell model card](https://huggingface.co/black-forest-labs/FLUX.1-schnell)
-- [FLUX.1-Kontext-dev model card](https://huggingface.co/black-forest-labs/FLUX.1-Kontext-dev)
-
-Before downloading model weights:
-
-1. Check whether PyTorch detects a supported CUDA GPU.
-2. Check the GPU model and available VRAM.
-3. Check available system RAM and disk space.
-4. Review the model card and license.
-5. Follow any Hugging Face access or authentication requirements.
-
-The editing model has separate requirements and licensing terms. Do not assume it will run with the same hardware configuration as the generation model.
-
----
-
-<img src="https://capsule-render.vercel.app/api?type=rect&color=0:b91c1c,100:f59e0b&height=80&section=header&text=Security%20%26%20Troubleshooting&fontSize=32&fontColor=ffffff" width="100%" alt="Security and Troubleshooting banner"/>
-
-## Security
-
-Add these entries to `.gitignore`:
-
-```gitignore
-.env
-.env.*
-!.env.example
-
-__pycache__/
-*.py[cod]
-.ipynb_checkpoints/
-
-.venv/
-venv/
-env/
-
-.vscode/
-.idea/
-
-.DS_Store
-Thumbs.db
+```python
+answer = rag_answer("what is RAG ?", rag_retriever, llm_gpt)
+print(answer)
 ```
-
-Before pushing the project to GitHub, verify that `.env` is ignored:
-
-```bash
-git check-ignore -v .env
-```
-
-Never commit API keys, access tokens, or other secrets. If a key is accidentally exposed, revoke it and create a replacement.
-
-## Troubleshooting
-
-### `GEMINI_API_KEY not found`
-
-- Confirm that `.env` exists.
-- Check that the variable is spelled `GEMINI_API_KEY`.
-- Confirm that JupyterLab is running from the expected project directory.
-- Reload environment variables or restart the kernel after changing `.env`.
-
-### `404 NOT_FOUND` or invalid model
-
-- Check the exact model ID.
-- Confirm that the model is available to your API project.
-- Consult the official Gemini API model documentation.
-
-### `429 RESOURCE_EXHAUSTED`
-
-- Read the quota details in the error response.
-- Check the project's rate limits and usage.
-- Wait if the error is a temporary rate limit.
-- If the model's free-tier quota is zero, waiting may not make that model available on the free tier.
-
-### FLUX runs out of memory
-
-- Check available GPU VRAM and system RAM.
-- Use supported memory-saving options or a smaller model suitable for your hardware.
-- Do not assume CPU offloading removes all RAM requirements.
-
-### Package or kernel issues
-
-- Confirm that JupyterLab is using the intended Python environment.
-- Install packages into that environment.
-- Restart the kernel after package changes.
-- Avoid unnecessary package downgrades.
-
-## Official documentation
-
-- [Google Gemini API documentation](https://ai.google.dev/gemini-api/docs)
-- [Google AI Studio API keys](https://aistudio.google.com/app/apikey)
-- [Gemini API rate limits](https://ai.google.dev/gemini-api/docs/rate-limits)
-- [Google Gen AI Python SDK](https://github.com/googleapis/python-genai)
-- [Hugging Face Diffusers documentation](https://huggingface.co/docs/diffusers)
-- [FLUX.1-schnell model](https://huggingface.co/black-forest-labs/FLUX.1-schnell)
-- [FLUX.1-Kontext-dev model](https://huggingface.co/black-forest-labs/FLUX.1-Kontext-dev)
-
----
 
 <div align="center">
 
-### Created by [Sayan Pal](https://www.linkedin.com/in/sayanpal04/)
-
-**If you find this project useful, feel free to explore it and connect with me on [LinkedIn](https://www.linkedin.com/in/sayanpal04/).**
+| 🟢 GPT highlights |
+|:---|
+| Strong general reasoning and writing |
+| Hosted by OpenAI, **paid** per usage |
+| Easy to use through `langchain-openai` |
 
 </div>
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:4285F4,50:8E75B2,100:EA4335&height=140&section=footer" width="100%" alt="Footer banner"/>
+<img src="https://capsule-render.vercel.app/api?type=rect&color=gradient&customColorList=12,2,24&height=3" width="100%"/>
+
+## ⚡ 4. RAG with Groq
+
+> **Groq** serves open models (such as Llama) with very **fast inference**. Because LangChain gives every LLM the same interface, **only the LLM object changes**. The RAG function stays the same.
+
+### 🧩 Setup
+
+```python
+from dotenv import load_dotenv
+from langchain_groq import ChatGroq
+
+load_dotenv()
+
+llm_groq = ChatGroq(
+    model="llama-3.3-70b-versatile",   # see console.groq.com/docs/models for current models
+    temperature=0,
+)
+```
+
+### ▶️ Run it (same function, new LLM)
+
+```python
+answer = rag_answer("what is RAG ?", rag_retriever, llm_groq)
+print(answer)
+```
+
+> [!TIP]
+> Because `rag_answer(query, retriever, llm)` takes the LLM as a parameter, you can **swap GPT ↔ Groq** with a single argument and compare the answers.
+
+### 🆚 GPT vs Groq at a glance
+
+<div align="center">
+
+| | 🟢 OpenAI GPT | ⚡ Groq |
+|:---|:---|:---|
+| **LangChain class** | `ChatOpenAI` | `ChatGroq` |
+| **Package** | `langchain-openai` | `langchain-groq` |
+| **Env variable** | `OPENAI_API_KEY` | `GROQ_API_KEY` |
+| **Models** | OpenAI GPT models | Open models (e.g. Llama) |
+| **Known for** | Quality and ecosystem | Fast inference |
+| **Key page** | platform.openai.com | console.groq.com |
+
+</div>
+
+<img src="https://capsule-render.vercel.app/api?type=rect&color=gradient&customColorList=12,2,24&height=3" width="100%"/>
+
+## 🔗 Useful Links
+
+<div align="center">
+
+| 📖 Resource | Link |
+|:---|:---|
+| **RAG Documentation** | [docs.langchain.com/oss/python/deepagents/rag](https://docs.langchain.com/oss/python/deepagents/rag) |
+| **ChatGroq (LangChain)** | [docs.langchain.com/oss/python/integrations/chat/groq](https://docs.langchain.com/oss/python/integrations/chat/groq) |
+| **OpenAI Platform** | [platform.openai.com](https://platform.openai.com) |
+| **Groq Console** | [console.groq.com](https://console.groq.com) |
+
+</div>
+
+<img src="https://capsule-render.vercel.app/api?type=rect&color=gradient&customColorList=12,2,24&height=3" width="100%"/>
+
+## 🗺️ Quick Summary
+
+```mermaid
+mindmap
+  root((RAG + LLM))
+    Integration
+      Retrieve top-K
+      Build context
+      Augmented prompt
+      LLM answers
+    API Keys
+      OpenAI
+      Groq
+      .env file
+      Never share keys
+    RAG with GPT
+      langchain-openai
+      ChatOpenAI
+    RAG with Groq
+      langchain-groq
+      ChatGroq
+      Fast inference
+```
+
+<br/>
+
+<div align="center">
+
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0f172a,50:134e4a,100:f55036&height=140&section=footer" width="100%"/>
+
+### ✍️ Made with ❤️ by **Sayan Pal**
+
+<a href="https://www.linkedin.com/in/sayanpal04/">
+  <img src="https://img.shields.io/badge/Connect%20on%20LinkedIn-Sayan%20Pal-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn"/>
+</a>
+
+<br/><br/>
+
+<sub>⭐ If these notes helped you, drop a star on the repo and share it with a friend!</sub>
+
+</div>
