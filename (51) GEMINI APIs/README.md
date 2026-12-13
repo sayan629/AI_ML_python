@@ -28,7 +28,7 @@ It also explores optional **local image generation and image editing** using Hug
 - Explore mathematical reasoning and problem solving.
 - Understand images using Gemini vision capabilities.
 - Build a simple AI personal assistant.
-- Summarize email content.
+- Summarize email contents.
 
 ### Local image generation and editing
 
