@@ -13,7 +13,7 @@ client = OpenAI(api_key = api_key)
 def hello_world():
     return render_template("index.html")
 
-@app.route("/ask")
+@app.route("/ask", methods = ["POST"])
 def ask():
     question = request.form.get("question")
     response = client.response.create(
@@ -28,8 +28,14 @@ def ask():
     answer = response.output_text.strip()
     return jsonify({"response":answer}),200
 
-@app.route("/summarize")
+@app.route("/summarize", methods = ["POST "])
 def summarize():
+    email_text = request.form.get("email")
+    prompt = f"summarize the following email in 2-3 sentences: {email_text}"
+    
+    response = client.responses.create(
+        model = "gpt-5.4"
+    )
     return ""
 
 
