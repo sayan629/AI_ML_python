@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AI Personal Assistant</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename = 'style.css')}}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css')}}">
 </head>
 
 <body>
@@ -17,18 +17,18 @@
             <input type="text" name="question" placeholder="Ask Your Query" required>
             <button type="submit">Ask</button>
         </form>
-        <p id="ask-loading" style="display: none;">Processing.....</p>
+        <p id="ans-loading" style="display:none;">Processing.....</p>
         <p id="answer"></p>
 
         <hr>
 
         <h2>Summarize Email</h2>
         <form id="emailForm">
-            <textarea type="text" name="email" placeholder="Paste your email here..." required></textarea>
+            <textarea name="email" placeholder="Paste your email here..." required></textarea>
             <button type="submit">Summarize</button>
         </form>
-        <p id="ask-loading" style="display: none;">Processing.....</p>
-        <p id="answer"></p>
+        <p id="summary-loading" style="display:none;">Processing.....</p>
+        <p id="summary"></p>
 
     </div>
 

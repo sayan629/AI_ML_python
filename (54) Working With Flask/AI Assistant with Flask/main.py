@@ -16,7 +16,7 @@ def hello_world():
 @app.route("/ask", methods = ["POST"])
 def ask():
     question = request.form.get("question")
-    response = client.response.create(
+    response = client.responses.create(
             model = "gpt-5.4",
             input = [
                 {"role": "system", "content": "Act like a helpful personal assistant"},
