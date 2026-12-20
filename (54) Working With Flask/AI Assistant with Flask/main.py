@@ -34,9 +34,16 @@ def summarize():
     prompt = f"summarize the following email in 2-3 sentences: {email_text}"
     
     response = client.responses.create(
-        model = "gpt-5.4"
+        model = "gpt-5.4",
+        input= [
+            {"role":"system", "content":"Act like an expert email assistant"},
+            {"role":"user", "content": prompt}
+        ],
+        temerature=0.3,
+        max_output_tokens = 512
     )
-    return ""
+    summary = response.output_text.string()
+    return jsonify({"response": summary}),200
 
 
 if __name__ == "__main__":
