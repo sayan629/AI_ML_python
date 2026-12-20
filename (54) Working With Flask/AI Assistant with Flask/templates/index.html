@@ -12,8 +12,20 @@
     <div class="container">
         <h2>Ask Any Thing</h2>
         <form id="askForm">
-            <input placeholder="Ask Your Query" required>
+            <input type="text" name="question" placeholder="Ask Your Query" required>
+            <button type="submit">Ask</button>
         </form>
+        <p id="ask-loading" style="display: none;">Processing.....</p>
+        <p id="answer"></p>
+
+        <h2>Summarize Email</h2>
+        <form id="emailForm">
+            <input type="text" name="email" placeholder="Paste your email here..." required>
+            <button type="submit">Summarize</button>
+        </form>
+        <p id="ask-loading" style="display: none;">Processing.....</p>
+        <p id="answer"></p>
+
     </div>
 </body>
 </html>
