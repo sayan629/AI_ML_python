@@ -25,7 +25,8 @@ def ask():
             temperature = 0.7,
             max_output_tokens = 512
         )
-    return ""
+    answer = response.output_text.strip()
+    return jsonify({"response":answer}),200
 
 @app.route("/summarize")
 def summarize():
