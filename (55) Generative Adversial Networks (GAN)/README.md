@@ -33,7 +33,10 @@
 | **🎭 01**<br/>[Introduction to GANs](#-1-introduction-to-gans) | **🧩 02**<br/>[GAN Architecture](#-2-gan-architecture) | **🎨 03**<br/>[Generator Network](#-3-generator-network) |
 | **📂 04**<br/>[Setting Up CelebA](#-4-setting-up-the-celeba-dataset) | **🔧 05**<br/>[Generator Implementation](#-5-generator-implementation) | **🔍 06**<br/>[Discriminator Network](#-6-discriminator-network) |
 | **🔨 07**<br/>[Discriminator Implementation](#-7-discriminator-implementation) | **🔥 08**<br/>[Training the GAN](#-8-training-the-gan) | **🌄 09**<br/>[Generated Fake Images](#-9-generated-fake-images) |
-| **📈 10**<br/>[Output After Epoch 1 and 2](#-10-output-after-the-1st-and-2nd-epoch) | **🆚 +**<br/>[DCGAN vs Vanilla GAN](#-dcgan-vs-vanilla-gan) | **🗺️ +**<br/>[Quick Summary](#-quick-summary) |
+| **📈 10**<br/>[Output After Epoch 1 and 2](#-10-output-after-the-1st-and-2nd-epoch) | **🚑 11**<br/>[Common Problems and Fixes](#-11-common-problems-and-fixes) | **💡 12**<br/>[Tips for Better Results](#-12-tips-for-better-results) |
+| **📏 13**<br/>[How to Evaluate a GAN](#-13-how-to-evaluate-a-gan) | **🧱 14**<br/>[Next Step: DCGAN Code](#-14-next-step-dcgan-code) | **🌍 15**<br/>[Variants and Applications](#-15-gan-variants-and-applications) |
+| **🤝 16**<br/>[Responsible Use](#-16-responsible-use) | **📖 17**<br/>[Glossary and FAQ](#-17-glossary-and-faq) | **🔗 18**<br/>[Further Reading](#-18-further-reading) |
+| **🆚 +**<br/>[DCGAN vs Vanilla GAN](#-dcgan-vs-vanilla-gan) | **🗺️ +**<br/>[Quick Summary](#-quick-summary) | |
 
 </div>
 
@@ -94,6 +97,24 @@ A GAN has **2 neural networks**: the **Generator (G)** and the **Discriminator (
 > [!TIP]
 > **Both improve through competition.** The thief gets better at faking, so the police get better at spotting, and the cycle repeats.
 
+### 🎲 The minimax game (the math behind it)
+
+The original GAN paper describes the two networks as playing a **two-player minimax game**:
+
+$$\min_G \max_D \; V(D,G) = \mathbb{E}_{x}\big[\log D(x)\big] + \mathbb{E}_{z}\big[\log\big(1 - D(G(z))\big)\big]$$
+
+<div align="center">
+
+| Player | Goal | In plain words |
+|:---:|:---|:---|
+| 🔍 **D** | **Maximize** `V` | Output **1** for real images and **0** for fakes |
+| 🎨 **G** | **Minimize** `V` | Make `D(G(z))` as close to **1** as possible |
+
+</div>
+
+> [!NOTE]
+> In practice the generator is trained with the **non-saturating loss** `-log(D(G(z)))`, exactly the **G_loss in these notes**. Early in training the discriminator wins easily, and the original term `log(1 - D(G(z)))` gives the generator almost no gradient to learn from. Flipping it to `-log(D(G(z)))` gives strong gradients when the generator is losing.
+
 <img src="https://capsule-render.vercel.app/api?type=rect&color=gradient&customColorList=12,2,24&height=3" width="100%"/>
 
 ## 🎨 3. Generator Network
@@ -115,6 +136,22 @@ The generator takes a **noise vector** (random values) and **expands** it step b
 | Output | **64 x 64 x 3** | Generated image |
 
 </div>
+
+### 🎲 Why start from noise? (the latent space)
+
+<div align="center">
+
+| Idea | Explanation |
+|:---|:---|
+| **Noise vector `z`** | 100 random numbers, usually drawn from a **normal distribution** |
+| **Variety** | A **different `z` gives a different face**, so noise is the source of diversity |
+| **Latent space** | The space of all possible `z` vectors. The generator learns a **map from latent space to images** |
+| **Smooth blending** | Moving gradually from one `z` to another usually **morphs one face into another** (latent interpolation) |
+
+</div>
+
+> [!TIP]
+> Without random noise, the generator would produce the **same image every time**.
 
 ### 🧱 DCGAN: Deep Convolutional GAN
 
@@ -251,6 +288,23 @@ $$G_{loss} = -\log\big(D(G(z))\big)$$
 
 </div>
 
+### 🔢 Turning a G-loss value into a probability
+
+Because `G_loss = -log(D(G(z)))`, you can recover what the discriminator believes: **`D(G(z)) = e^(-G_loss)`**.
+
+<div align="center">
+
+| G-loss (from the log) | `D(G(z))` | The discriminator thinks the fake is real with a chance of about |
+|:---:|:---:|:---|
+| 5.4614 | **0.004** | 0.4 % (very sure it is fake) |
+| 3.7285 | **0.024** | 2.4 % |
+| 3.0833 | **0.046** | 4.6 % |
+| 2.1737 | **0.114** | 11 % |
+| 1.8481 | **0.158** | 16 % |
+| 0 | **1.0** | 100 % (generator fully fooled D) |
+
+</div>
+
 ### 📉 Discriminator loss
 
 $$D_{loss} = -\Big[\log\big(D(x)\big) + \log\big(1 - D(G(z))\big)\Big]$$
@@ -342,6 +396,28 @@ for epoch in range(1, EPOCHS + 1):
 
 </div>
 
+### ⚙️ Hyperparameters used in the illustrative code
+
+<div align="center">
+
+| Setting | Value | Why |
+|:---|:---:|:---|
+| Noise size (`z`) | **100** | As in the notes |
+| Image size | **64 x 64 x 3** | As in the notes |
+| Batch size | **128** | Assumed here; adjust to your GPU memory |
+| Learning rate | **2e-4** | Common GAN default |
+| Adam betas | **(0.5, 0.999)** | Lower `beta1` helps stability |
+| LeakyReLU slope | **0.2** | Keeps gradients flowing for negative values |
+| Loss | **BCE** | Matches the G and D losses above |
+| Epochs | **5** | As in the logged run (`epoch: 1/5`) |
+
+</div>
+
+### 📏 How big is the job?
+
+- **CelebA has 202,599 images.** With a batch size of 128 that is about **1,583 batches per epoch**, which fits the log, where the batch counter reaches **1551** during epoch 1.
+- The dense architecture above has roughly **13.3 million** generator parameters and **13.2 million** discriminator parameters. Most come from the layer that touches the flattened image (64 x 64 x 3 = **12,288** values). This is one reason **convolutional (DCGAN) layers** work better for images: they reuse weights and need far fewer parameters.
+
 <img src="https://capsule-render.vercel.app/api?type=rect&color=gradient&customColorList=12,2,24&height=3" width="100%"/>
 
 ## 🌄 9. Generated Fake Images
@@ -369,6 +445,9 @@ def show_fake_images(epoch, n=8):
 ```
 
 Call `show_fake_images(epoch)` at the end of every epoch to watch the generator improve.
+
+> [!TIP]
+> **Use the same noise every epoch.** Create it once (`fixed_z = torch.randn(8, 100, device=device)`) and pass `fixed_z` to the generator inside `show_fake_images`. The grids from different epochs then show the **same eight latent points**, so you can compare progress fairly.
 
 <img src="https://capsule-render.vercel.app/api?type=rect&color=gradient&customColorList=12,2,24&height=3" width="100%"/>
 
@@ -424,6 +503,253 @@ Real output from the `vanilla_gan.ipynb` Colab notebook (5 epochs planned).
 
 <img src="https://capsule-render.vercel.app/api?type=rect&color=gradient&customColorList=12,2,24&height=3" width="100%"/>
 
+## 🚑 11. Common Problems and Fixes
+
+<div align="center">
+
+| 🩺 Problem | 👀 What you see | 🛠️ Common fixes |
+|:---|:---|:---|
+| **Mode collapse** | The generator makes the **same or very similar faces** for different noise | Lower the learning rate, try a Wasserstein-style loss, keep batches diverse |
+| **Discriminator too strong** | D-loss near 0, G-loss keeps climbing, fakes stop improving | Use the non-saturating G loss, label smoothing, add small noise to D inputs, make D weaker |
+| **Generator too strong** | D-loss stays high, D cannot separate real from fake | Strengthen D (more capacity or more D steps) |
+| **Unstable or oscillating losses** | Losses swing up and down with no trend | Adam with `beta1 = 0.5`, tune the learning rate, add normalization layers |
+| **Blurry or noisy images** | Faces look smudged (as after epoch 1) | Train longer, switch to **DCGAN** convolution layers |
+| **Washed-out or black images** | Colors look wrong when plotted | Match the **[-1, 1]** normalization and the **Tanh** output, then map back with `(x + 1) / 2` |
+
+</div>
+
+<img src="https://capsule-render.vercel.app/api?type=rect&color=gradient&customColorList=12,2,24&height=3" width="100%"/>
+
+## 💡 12. Tips for Better Results
+
+- 🎯 **Normalize images to [-1, 1]** and end the generator with **Tanh**.
+- 🌊 Use **LeakyReLU** in the discriminator so gradients do not die on negative inputs.
+- ⚖️ Keep the two networks **balanced**. If one gets too far ahead, the other cannot learn.
+- 🏷️ Try **one-sided label smoothing**: use `0.9` instead of `1.0` as the "real" label.
+- 🧪 Use a **fixed noise batch** to compare epochs.
+- 💾 **Save checkpoints** of `G` and `D` after every epoch.
+- 👀 **Look at the images**, not only the loss values.
+- ⚡ Train on a **GPU** (for example a Colab GPU runtime). Dense GANs on 64 x 64 images are slow on a CPU.
+
+```python
+# Save and reload a trained generator
+torch.save(G.state_dict(), "generator_epoch2.pth")
+G.load_state_dict(torch.load("generator_epoch2.pth", map_location=device))
+```
+
+<img src="https://capsule-render.vercel.app/api?type=rect&color=gradient&customColorList=12,2,24&height=3" width="100%"/>
+
+## 📏 13. How to Evaluate a GAN
+
+The notes list **"hard to evaluate"** as a disadvantage. These are the usual approaches:
+
+<div align="center">
+
+| Method | What it measures | Reading it |
+|:---|:---|:---|
+| 👀 **Visual inspection** | Do the faces look real and varied? | Simple and always useful |
+| 📊 **Inception Score (IS)** | Image quality **and** variety, using a pretrained classifier | **Higher** is better |
+| 📐 **FID** (Fréchet Inception Distance) | How close the **statistics of generated images** are to real images | **Lower** is better |
+| 🔁 **Diversity check** | Do different noise vectors give different faces? | Detects mode collapse |
+
+</div>
+
+> [!NOTE]
+> FID compares feature statistics, so it needs **many generated images** (thousands) to be reliable. Raw **G-loss and D-loss are not quality scores**.
+
+<img src="https://capsule-render.vercel.app/api?type=rect&color=gradient&customColorList=12,2,24&height=3" width="100%"/>
+
+## 🧱 14. Next Step: DCGAN Code
+
+Swap the dense networks for **convolutional** ones. The **training loop stays exactly the same**; only `G` and `D` change.
+
+```python
+class DCGANGenerator(nn.Module):
+    def __init__(self, z_dim=100):
+        super().__init__()
+        self.fc = nn.Sequential(nn.Linear(z_dim, 256 * 16 * 16), nn.ReLU(True))
+        self.net = nn.Sequential(
+            nn.ConvTranspose2d(256, 128, 4, 2, 1), nn.BatchNorm2d(128), nn.ReLU(True),  # 16 -> 32
+            nn.ConvTranspose2d(128, 64, 4, 2, 1),  nn.BatchNorm2d(64),  nn.ReLU(True),  # 32 -> 64
+            nn.Conv2d(64, 3, 3, 1, 1), nn.Tanh(),                                        # 64 x 64 x 3
+        )
+
+    def forward(self, z):
+        x = self.fc(z).view(-1, 256, 16, 16)      # reshape into a feature map
+        return self.net(x)
+
+
+class DCGANDiscriminator(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Conv2d(3, 64, 4, 2, 1),    nn.LeakyReLU(0.2, True),                          # 64 -> 32
+            nn.Conv2d(64, 128, 4, 2, 1),  nn.BatchNorm2d(128), nn.LeakyReLU(0.2, True),     # 32 -> 16
+            nn.Conv2d(128, 256, 4, 2, 1), nn.BatchNorm2d(256), nn.LeakyReLU(0.2, True),     # 16 -> 8
+            nn.Flatten(),
+            nn.Linear(256 * 8 * 8, 1), nn.Sigmoid(),
+        )
+
+    def forward(self, x):
+        return self.net(x)
+
+G = DCGANGenerator().to(device)
+D = DCGANDiscriminator().to(device)
+```
+
+<div align="center">
+
+| | 🧪 Dense (vanilla) version | 🧱 Convolutional (DCGAN) version |
+|:---|:---:|:---:|
+| **Generator parameters** | about **13.3 M** | about **7.3 M** |
+| **Discriminator parameters** | about **13.2 M** | about **0.7 M** |
+| **Spatial path (G)** | flat vector to flat image | 16 x 16 → 32 x 32 → 64 x 64 |
+| **Spatial path (D)** | flatten the whole image first | 64 → 32 → 16 → 8 with strided convolutions |
+
+</div>
+
+### 📜 The DCGAN design guidelines
+
+- Use **strided convolutions** in D and **transposed convolutions** in G, instead of pooling.
+- Use **batch normalization** in both networks.
+- Avoid large fully connected hidden layers.
+- **ReLU** in G (Tanh on the output) and **LeakyReLU** in D.
+
+> [!NOTE]
+> The parameter counts are for the illustrative code above, counted by hand from the layer sizes. Check them with `sum(p.numel() for p in G.parameters())` on your own model.
+
+<img src="https://capsule-render.vercel.app/api?type=rect&color=gradient&customColorList=12,2,24&height=3" width="100%"/>
+
+## 🌍 15. GAN Variants and Applications
+
+### 🧬 Popular variants
+
+<div align="center">
+
+| Variant | Year | Key idea |
+|:---|:---:|:---|
+| **Vanilla GAN** | 2014 | Dense generator and discriminator (these notes) |
+| **cGAN** (Conditional GAN) | 2014 | Feed a **label** to G and D so you can generate a **chosen class** |
+| **DCGAN** | 2015 | Convolutional layers for images |
+| **SRGAN** | 2016 | **Super-resolution**: sharpen low-resolution images |
+| **Pix2Pix** | 2016 | Paired **image-to-image translation** (sketch to photo) |
+| **WGAN** | 2017 | Wasserstein loss for **more stable training** |
+| **CycleGAN** | 2017 | **Unpaired** translation, such as horse to zebra |
+| **StyleGAN** | 2018 | High-quality, controllable **face generation** |
+
+</div>
+
+### 🚀 Applications
+
+<div align="center">
+
+| 🖼️ Image generation | 🔍 Super-resolution | 🎨 Style transfer |
+|:---:|:---:|:---:|
+| Faces, art, designs | Upscale and restore photos | Ghibli-style looks |
+| **🧪 Data augmentation** | **🔄 Image translation** | **🎭 Deepfakes** |
+| More training data for small datasets | Day to night, sketch to photo | Face swapping (see responsible use) |
+
+</div>
+
+> [!NOTE]
+> Many recent image tools also use other model families, such as **diffusion models**. GANs remain important for learning the idea of **adversarial training** and are still widely used in research and applications.
+
+<img src="https://capsule-render.vercel.app/api?type=rect&color=gradient&customColorList=12,2,24&height=3" width="100%"/>
+
+## 🤝 16. Responsible Use
+
+GANs can create very realistic fake images, so use them carefully.
+
+<div align="center">
+
+| ✅ Do | ❌ Don't |
+|:---|:---|
+| **Label** generated media as synthetic | Pass off fake images or videos as real |
+| Get **consent** before using someone's face | Impersonate people or spread misinformation |
+| Respect each **dataset's license and terms** | Ignore privacy of the people in the data |
+
+</div>
+
+> [!WARNING]
+> CelebA contains photos of **real people** and is distributed for **non-commercial research use**. Always read the dataset's current terms before using it in a project.
+
+<img src="https://capsule-render.vercel.app/api?type=rect&color=gradient&customColorList=12,2,24&height=3" width="100%"/>
+
+## 📖 17. Glossary and FAQ
+
+### 📚 Glossary
+
+<div align="center">
+
+| Term | Meaning |
+|:---|:---|
+| **Latent vector / noise (`z`)** | The random numbers fed to the generator |
+| **Adversarial** | Two networks with **opposing goals** training against each other |
+| **Upsampling** | Making data **larger** step by step (generator) |
+| **Downsampling** | Making data **smaller** step by step (discriminator) |
+| **Sigmoid** | Squashes a number into a **0 to 1** probability |
+| **BCE** | Binary Cross Entropy: the loss for **two-class** problems |
+| **Epoch** | One full pass over the training data |
+| **Batch** | A small group of images processed together |
+| **Mode collapse** | The generator repeats a few outputs |
+| **FID** | A score that compares generated and real image statistics (lower is better) |
+
+</div>
+
+### ❓ FAQ
+
+<details>
+<summary><b>Is a GAN supervised or unsupervised?</b></summary>
+
+It needs **no human-written labels**. The "real" and "fake" labels are created automatically during training (real images get 1, generated images get 0), so it is usually described as **unsupervised** (or self-supervised) learning.
+
+</details>
+
+<details>
+<summary><b>Why use <code>fake.detach()</code> when training the discriminator?</b></summary>
+
+It stops gradients from flowing back into the generator during the **D step**. In that step only the discriminator should change.
+
+</details>
+
+<details>
+<summary><b>Why does the generator loss target the label 1?</b></summary>
+
+The generator wants the discriminator to say **"real"** for its fakes. Using BCE with target 1 on `D(G(z))` is the same as `-log(D(G(z)))`.
+
+</details>
+
+<details>
+<summary><b>Why Tanh in the generator and Sigmoid in the discriminator?</b></summary>
+
+**Tanh** outputs values in **[-1, 1]**, matching the normalized images. **Sigmoid** outputs a **0 to 1 probability**, which is what BCE expects.
+
+</details>
+
+<details>
+<summary><b>Should the losses go to zero?</b></summary>
+
+No. If either loss collapses to 0 the other network has stopped learning. A healthy GAN keeps both networks **competing**, so losses bounce around.
+
+</details>
+
+<img src="https://capsule-render.vercel.app/api?type=rect&color=gradient&customColorList=12,2,24&height=3" width="100%"/>
+
+## 🔗 18. Further Reading
+
+<div align="center">
+
+| 📄 Resource | Link |
+|:---|:---|
+| **Generative Adversarial Nets** (Goodfellow et al., 2014) | [arxiv.org/abs/1406.2661](https://arxiv.org/abs/1406.2661) |
+| **DCGAN paper** (Radford et al., 2015) | [arxiv.org/abs/1511.06434](https://arxiv.org/abs/1511.06434) |
+| **PyTorch DCGAN tutorial** | [pytorch.org/tutorials/beginner/dcgan_faces_tutorial.html](https://pytorch.org/tutorials/beginner/dcgan_faces_tutorial.html) |
+| **CelebA dataset page** | [mmlab.ie.cuhk.edu.hk/projects/CelebA.html](https://mmlab.ie.cuhk.edu.hk/projects/CelebA.html) |
+
+</div>
+
+<img src="https://capsule-render.vercel.app/api?type=rect&color=gradient&customColorList=12,2,24&height=3" width="100%"/>
+
 ## 🗺️ Quick Summary
 
 ```mermaid
@@ -457,6 +783,16 @@ mindmap
     Limits
       Unstable training
       Hard to evaluate
+      Mode collapse
+    Evaluate
+      Visual check
+      FID
+      Inception Score
+    Variants
+      cGAN
+      WGAN
+      CycleGAN
+      StyleGAN
 ```
 
 <br/>
