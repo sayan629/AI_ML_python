@@ -1,20 +1,25 @@
 from agno.agent import Agent
 from agno.models.groq import Groq
-from dotenv import load_dotenv
 from agno.team import Team
+from dotenv import load_dotenv
 
 load_dotenv()
 
-eng_agent = Agent(name="English Agent", role="You answer questions in English"),
-chi_agent = Agent(name="Chinese Agent", role="You answer questions in Chinese"),
-hindi_agent = Agent(name="Hindi Agent", role="You answer questions in Hindi"),
+model = Groq(id="openai/gpt-oss-20b")
 
-team = Team (
-    name = "Answer $ Translation Team",
+eng_agent = Agent(name="English Agent", model=model, role="You answer questions in English")
+chi_agent = Agent(name="Chinese Agent", model=model, role="You answer questions in Chinese")
+hindi_agent = Agent(name="Hindi Agent", model=model, role="You answer questions in Hindi")
+
+team_leader = Team(
+    name="Answer & Translation Team",
     members=[eng_agent, chi_agent, hindi_agent],
-    model=Groq(id="openai/gpt-oss-20b"),
-    markdown= True,
-    show_members_responses=True 
+    model=model,
+    markdown=True,
+    show_members_responses=True,
+    instructions="""All member agents must respond to answer the query in their specific language.
+    Do not route to just one agent.
+    Output the response of all agents."""
 )
 
-agent.print_response("Share the MSFT stock price and analyst recommendations")
+team_leader.print_response("What is the Capital of India?")
