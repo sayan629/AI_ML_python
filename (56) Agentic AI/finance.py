@@ -18,4 +18,4 @@ def build_agent():
 
 groq_agent = build_agent()
 
-groq_agent.print_response("Is it safe to travel Palestine?")
+agent.print_response("Share the NVDA stock price and analyst recommendations")
