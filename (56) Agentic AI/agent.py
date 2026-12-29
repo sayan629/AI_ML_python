@@ -1,16 +1,19 @@
 from agno.agent import Agent
 from agno.models.groq import Groq
 from dotenv import load_dotenv
+from agno.tools.duckduckgo import DuckDuckGoTools
 
 load_dotenv()
 
 def build_agent():
     return Agent(
         model=Groq(id="openai/gpt-oss-20b"),
+        tools=[DuckDuckGoTools()],
         markdown=True,
-        instructions="You are a helpful and expert travel agent."
+        instructions="You are a helpful and expert travel agent.",
+        add_datetime_to_context=True
     )
 
 groq_agent = build_agent()
 
-groq_agent.print_response("My budget is 1L INR, should I travel to Goa or Phuket?")
+groq_agent.print_response("Is it safe to travel Palestine?")
