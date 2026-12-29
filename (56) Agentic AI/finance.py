@@ -9,13 +9,13 @@ load_dotenv()
 def build_agent():
     return Agent(
         model=Groq(id="openai/gpt-oss-20b"),
-        tools=[YFinanceTools()],
+        tools=[YFinanceTools(), DuckDuckGoTools()],
         markdown=True,
         add_datetime_to_context=True,
         description="You are an investment analyst that researches stock prices, analyst recommendations, and stock fundamentals.",
-        instructions=["Format your response using markdown and use tables to display data where possible."],
+        instructions=[" Use given tools whenever possible. Format your response using markdown and use tables to display data where possible."],
     )
 
-groq_agent = build_agent()
+agent = build_agent()
 
 agent.print_response("Share the NVDA stock price and analyst recommendations")
