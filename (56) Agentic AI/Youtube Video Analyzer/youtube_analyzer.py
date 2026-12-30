@@ -1,5 +1,4 @@
 from textwrap import dedent
-
 from dotenv import load_dotenv
 from agno.agent import Agent
 from agno.models.groq import Groq
@@ -7,8 +6,7 @@ from agno.tools.youtube import YouTubeTools
 
 load_dotenv()
 
-def build_youtube_agent():
-    return Agent(
+youtube_agent = Agent(
         name="YouTube Agent",
         model=Groq(id="openai/gpt-oss-20b"), # qwen/qwen3-32b
         tools=[YouTubeTools()],
@@ -76,3 +74,8 @@ def build_youtube_agent():
         add_datetime_to_context=True,
         markdown=True,
     )
+    
+youtube_agent.print_response(
+    "Analyze this video: https://youtu.be/NA2RAuZ3rZU",
+    stream=True,
+)
