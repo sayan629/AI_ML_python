@@ -7,6 +7,7 @@ from agno.tools.youtube import YouTubeTools
 
 load_dotenv()
 
+
 def build_youtube_agent():
     return Agent(
         name="YouTube Agent",
@@ -14,6 +15,10 @@ def build_youtube_agent():
         tools=[YouTubeTools()],
         instructions=dedent("""\
             You are an expert YouTube content analyst with a keen eye for detail! 🎓
+
+            Tool Usage Rules:
+            - When calling `get_youtube_video_captions`, only pass the `url` argument. Do NOT pass a `language` parameter.
+
             Follow these steps for comprehensive video analysis:
             1. Video Overview
             - Check video length and basic metadata
@@ -33,11 +38,11 @@ def build_youtube_agent():
             - Begin with a video overview
             - Use clear, descriptive segment titles
             - Include relevant emojis for content types:
-            📚 Educational
-            💻 Technical
-            🎮 Gaming
-            📱 Tech Review
-            🎨 Creative
+              📚 Educational
+              💻 Technical
+              🎮 Gaming
+              📱 Tech Review
+              🎨 Creative
             - Highlight key learning points
             - Note practical demonstrations
             - Mark important references
