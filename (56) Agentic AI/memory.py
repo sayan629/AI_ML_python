@@ -20,8 +20,8 @@ def build_agent():
 agent = build_agent()
 
 user_id = "palsayan993@gmail.com"
-agent.print_response("What is the capital of Australia?", user_id=user_id)
-agent.print_response("What is the best time to visit it?", user_id=user_id)
+agent.print_response("I am Sayan & I am a ML Engineer.", user_id=user_id)
+agent.print_response("Who am I?", user_id=user_id)
 
 memories = agent.get_user_memories(
     user_id=user_id
