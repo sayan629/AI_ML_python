@@ -1,16 +1,19 @@
 from agno.agent import Agent
 from agno.models.groq import Groq
 from dotenv import load_dotenv
+from agno.db.sqlite import SqliteDb
 
 load_dotenv()
 
+db = SqliteDb(file_path="agno.db")
+db.clear_memories()
+
 def build_agent():
     return Agent(
+        db = db,
         model=Groq(id="openai/gpt-oss-20b"),
-        tools=[DuckDuckGoTools()],
         markdown=True,
-        instructions="You are a helpful and expert travel agent.",
-        add_datetime_to_context=True
+        add_history_to_context=True
     )
 
 groq_agent = build_agent()
