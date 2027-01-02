@@ -5,8 +5,11 @@ from agno.agent import Agent
 from agno.models.groq import Groq
 from agno.tools.youtube import YouTubeTools
 
-load_dotenv()
+import streamlit as st
+import os
 
+GROQ_API_KEY = st.secrets["GROQ_API_KEY"]
+os.environ["GROQ_API_KEY"] = GROQ_API_KEY
 
 def build_youtube_agent():
     return Agent(
