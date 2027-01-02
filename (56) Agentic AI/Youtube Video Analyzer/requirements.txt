@@ -3,3 +3,4 @@ agno
 groq
 youtube-transcript-api
 duckduckgo-search
+python-dotenv
