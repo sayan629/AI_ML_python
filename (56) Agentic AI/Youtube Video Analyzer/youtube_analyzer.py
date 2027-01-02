@@ -1,5 +1,8 @@
 from textwrap import dedent
 import os
+from pathlib import Path
+
+from dotenv import load_dotenv
 
 import streamlit as st
 from groq import Groq
@@ -7,6 +10,7 @@ from youtube_transcript_api import YouTubeTranscriptApi
 
 
 def get_api_key():
+    load_dotenv(Path(__file__).with_name(".env"), override=False)
     key = os.getenv("GROQ_API_KEY")
     if key:
         return key
