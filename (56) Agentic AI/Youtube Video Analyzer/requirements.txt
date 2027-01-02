@@ -1,6 +1,5 @@
 streamlit
 agno
 groq
-python-dotenv
 youtube-transcript-api
 duckduckgo-search
