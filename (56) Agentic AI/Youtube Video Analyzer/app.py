@@ -42,33 +42,55 @@ def get_agent():
     return build_youtube_agent()
 
 
-YOUTUBE_PATTERN = re.compile(
-    r"^(https?://)?(www\.|m\.)?(youtube\.com/(watch\?|shorts/|live/)|youtu\.be/)\S+$"
-)
+from urllib.parse import urlparse, parse_qs
+from youtube_analyzer import fetch_transcript
+
+
+def get_video_id(url):
+    parsed = urlparse(url if "://" in url else "https://" + url)
+    host = (parsed.hostname or "").lower()
+    parts = parsed.path.strip("/").split("/")
+    if host == "youtu.be":
+        video_id = parts[0]
+    elif host in {"youtube.com", "www.youtube.com", "m.youtube.com"}:
+        if parts[0] == "watch":
+            video_id = parse_qs(parsed.query).get("v", [""])[0]
+        elif len(parts) >= 2 and parts[0] in {"shorts", "live", "embed"}:
+            video_id = parts[1]
+        else:
+            return None
+    else:
+        return None
+    return video_id if re.fullmatch(r"[A-Za-z0-9_-]{11}", video_id) else None
+
 
 with st.form("analyze_form"):
     video_url = st.text_input("YouTube video link", placeholder="https://www.youtube.com/watch?v=...")
+    manual = st.text_area("Transcript (optional)", help="Paste a transcript here if YouTube captions are unavailable. Include timestamps if you have them.")
     submitted = st.form_submit_button("Analyze video", type="primary")
 
 if submitted:
     st.session_state.pop("report", None)
     st.session_state.pop("url", None)
     url = video_url.strip()
-
-    if not url:
-        st.warning("Please enter a YouTube video link.")
-    elif not YOUTUBE_PATTERN.match(url):
-        st.warning("That doesn't look like a YouTube video link. Check it and try again.")
+    video_id = get_video_id(url)
+    if not video_id:
+        st.warning("Please enter a valid YouTube video link.")
     else:
-        if not url.startswith("http"):
-            url = "https://" + url
-        st.session_state.url = url
+        st.session_state.url = "https://www.youtube.com/watch?v=" + video_id
         with st.spinner("Analyzing video..."):
             try:
-                response = get_agent().run(f"Analyze this video : {url}")
-                st.session_state.report = response.content or "No analysis generated."
-            except Exception as e:
-                st.error(f"Analysis failed: {e}")
+                transcript = manual.strip() or fetch_transcript(video_id)
+                if not transcript.strip():
+                    raise RuntimeError("The transcript is empty.")
+            except Exception as exc:
+                st.error(f"Could not retrieve captions ({type(exc).__name__}). YouTube may block cloud requests or captions may be unavailable. Paste a transcript above and try again.")
+            else:
+                try:
+                    response = get_agent().run("Analyze this transcript:\n\n" + transcript)
+                    st.session_state.report = response.content or "No analysis generated."
+                except Exception as exc:
+                    st.error(f"Analysis failed: {exc}")
 
 if "url" in st.session_state:
     st.video(st.session_state.url)
