@@ -1,0 +1,7 @@
+streamlit
+agno
+groq
+python-dotenv
+duckduckgo-search
+yfinance
+youtube-transcript-api
