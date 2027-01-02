@@ -64,6 +64,15 @@ def get_video_id(url):
     return video_id if re.fullmatch(r"[A-Za-z0-9_-]{11}", video_id) else None
 
 
+with st.expander("How to copy a YouTube transcript"):
+    st.markdown(
+        "1. Open the video on YouTube in your browser.\n"
+        "2. Expand the video description and select **Show transcript**, if available.\n"
+        "3. Select and copy the transcript text.\n"
+        "4. Paste it into **Transcript (optional)** below, then select **Analyze video**."
+    )
+    st.caption("Some videos do not offer a transcript. You can also paste your own transcript.")
+
 with st.form("analyze_form"):
     video_url = st.text_input("YouTube video link", placeholder="https://www.youtube.com/watch?v=...")
     manual = st.text_area("Transcript (optional)", help="Paste a transcript here if YouTube captions are unavailable. Include timestamps if you have them.")
@@ -84,7 +93,10 @@ if submitted:
                 if not transcript.strip():
                     raise RuntimeError("The transcript is empty.")
             except Exception as exc:
-                st.error(f"Could not retrieve captions ({type(exc).__name__}). YouTube may block cloud requests or captions may be unavailable. Paste a transcript above and try again.")
+                if type(exc).__name__ in {"RequestBlocked", "IpBlocked"}:
+                    st.warning("YouTube blocked the cloud caption request. Open the video on YouTube, copy its transcript, and paste it into Transcript (optional). Then select Analyze video.")
+                else:
+                    st.error(f"Could not retrieve captions ({type(exc).__name__}). Check whether the video has a transcript, or paste one into Transcript (optional).")
             else:
                 try:
                     progress = st.progress(0.0, text="Preparing analysis")
