@@ -43,7 +43,7 @@ def get_agent():
 
 
 from urllib.parse import urlparse, parse_qs
-from youtube_analyzer import fetch_transcript
+from youtube_analyzer import fetch_transcript, analyze_transcript
 
 
 def get_video_id(url):
@@ -87,8 +87,14 @@ if submitted:
                 st.error(f"Could not retrieve captions ({type(exc).__name__}). YouTube may block cloud requests or captions may be unavailable. Paste a transcript above and try again.")
             else:
                 try:
-                    response = get_agent().run("Analyze this transcript:\n\n" + transcript)
-                    st.session_state.report = response.content or "No analysis generated."
+                    progress = st.progress(0.0, text="Preparing analysis")
+                    try:
+                        st.session_state.report = analyze_transcript(
+                            get_agent(), transcript,
+                            progress=lambda value, text: progress.progress(value, text=text),
+                        )
+                    finally:
+                        progress.empty()
                 except Exception as exc:
                     st.error(f"Analysis failed: {exc}")
 
